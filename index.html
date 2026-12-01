@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReguGuard AI — RBI &amp; Internal Policy Compliance Checklist Bot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">RG</div>
+        <div>
+          <div class="brand-title">ReguGuard AI</div>
+          <div class="brand-sub">RBI &amp; Policy Bot</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-dot"></span> Dashboard
+        </button>
+        <button class="nav-item" data-view="new-audit">
+          <span class="nav-dot"></span> New Compliance Audit
+        </button>
+        <button class="nav-item" data-view="audits">
+          <span class="nav-dot"></span> Audit History &amp; Matrix
+        </button>
+        <button class="nav-item" data-view="policies">
+          <span class="nav-dot"></span> Policy Knowledge Base
+        </button>
+        <button class="nav-item" data-view="copilot">
+          <span class="nav-dot"></span> Compliance Copilot
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-dot"></span> AI Engine Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-pill" id="sidebar-engine-pill">
+          <span class="status-led"></span>
+          <span id="sidebar-engine-label">Loading engine...</span>
+        </div>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" title="Toggle Dark/Light Theme">
+          Toggle Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Compliance Overview</h1>
+          <p id="page-subtitle" class="muted">Real-time RBI regulatory &amp; internal policy adherence monitoring</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="app.navigate('new-audit')">+ Run New Audit</button>
+        </div>
+      </header>
+
+      <!-- View 1: Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Compliance Coverage by Domain</h3>
+              <span class="badge badge-neutral" id="dash-control-total">0 Controls</span>
+            </div>
+            <div id="dash-domain-bars" class="domain-bars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Compliance Audits</h3>
+              <button class="btn btn-ghost btn-sm" onclick="app.navigate('audits')">View All</button>
+            </div>
+            <div id="dash-recent-audits"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: New Audit -->
+      <section id="view-new-audit" class="view">
+        <div class="grid-audit-studio">
+          <div class="card">
+            <div class="card-header">
+              <h3>Submit Document for Agentic Audit</h3>
+              <span class="badge badge-info">Multi-Agent Pipeline</span>
+            </div>
+
+            <div class="form-group">
+              <label>Quick-Load Sample Scenario</label>
+              <div id="sample-buttons" class="sample-pills"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="audit-doc-name">Document Name</label>
+              <input type="text" id="audit-doc-name" placeholder="e.g., Digital_Lending_SOP_v2.md" />
+            </div>
+
+            <div class="form-group">
+              <label>Upload File (.txt, .md, .docx, .pdf, .json, .csv)</label>
+              <div id="drop-zone" class="drop-zone">
+                <input type="file" id="audit-file-input" accept=".txt,.md,.docx,.pdf,.json,.csv" hidden />
+                <div id="drop-zone-label">
+                  Drag &amp; drop a policy/SOP file here, or <span class="link-text">browse file</span>
+                </div>
+                <div id="selected-file-pill" class="selected-file hidden"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="audit-text-content">Or Paste Policy / SOP / BRD / Vendor Contract Text</label>
+              <textarea id="audit-text-content" rows="11" placeholder="Paste policy clauses, SOP workflows, cloud architecture notes, or vendor agreement terms..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Target Regulatory &amp; Policy Frameworks</label>
+                <div class="checkbox-group">
+                  <label class="checkbox-chip"><input type="checkbox" name="fw" value="RBI" checked /> RBI Master Directions</label>
+                  <label class="checkbox-chip"><input type="checkbox" name="fw" value="Internal" checked /> Internal Enterprise Policies</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Evaluation Mode</label>
+                <label class="checkbox-chip">
+                  <input type="checkbox" id="audit-use-live" checked /> Use Configured Live LLM (auto-fallbacks to Built-in Agentic Engine if offline)
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="run-audit-btn" class="btn btn-primary btn-lg" onclick="app.submitAudit()">
+                Launch Agentic Compliance Audit
+              </button>
+              <button class="btn btn-ghost" onclick="app.clearAuditForm()">Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Agentic Pipeline Architecture</h3>
+              <span class="badge badge-neutral">4 Agents</span>
+            </div>
+            <div id="pipeline-steps" class="pipeline-list">
+              <div class="pipeline-step" data-step="1">
+                <div class="step-num">1</div>
+                <div>
+                  <strong>Clause Extractor Agent</strong>
+                  <p>Parses uploaded documents (.pdf, .docx, .md, .txt) and segments sections into numbered evidence clauses.</p>
+                </div>
+              </div>
+              <div class="pipeline-step" data-step="2">
+                <div class="step-num">2</div>
+                <div>
+                  <strong>Policy Retriever Agent</strong>
+                  <p>Executes BM25 retrieval across RBI Master Directions (KYC, Digital Lending, Cyber, Outsourcing) &amp; Internal Policies.</p>
+                </div>
+              </div>
+              <div class="pipeline-step" data-step="3">
+                <div class="step-num">3</div>
+                <div>
+                  <strong>Gap Auditor Agent</strong>
+                  <p>Detects explicit contradictions, SLA mismatches (e.g. 6h RBI CSITE vs 48h), and missing mandatory controls.</p>
+                </div>
+              </div>
+              <div class="pipeline-step" data-step="4">
+                <div class="step-num">4</div>
+                <div>
+                  <strong>Remediation &amp; Scoring Agent</strong>
+                  <p>Calculates severity-weighted readiness score, executive summary, and actionable remediation steps.</p>
+                </div>
+              </div>
+            </div>
+            <div id="audit-running-banner" class="running-banner hidden">
+              <div class="spinner"></div>
+              <span>Agents are analyzing document clauses against RBI &amp; Internal controls...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Audit History & Matrix -->
+      <section id="view-audits" class="view">
+        <div class="grid-audits-layout">
+          <div class="card audit-list-panel">
+            <div class="card-header">
+              <h3>Saved Audits</h3>
+              <span class="badge badge-neutral" id="audit-list-count">0</span>
+            </div>
+            <div id="audit-history-list" class="audit-history-list"></div>
+          </div>
+
+          <div class="audit-detail-panel" id="audit-detail-panel">
+            <div class="card empty-state">
+              <h3>Select an Audit Report</h3>
+              <p class="muted">Choose a completed audit on the left or run a new compliance audit to inspect its checklist findings, evidence citations, and agent trace.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Policy Knowledge Base -->
+      <section id="view-policies" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>RBI Circulars &amp; Internal Policies</h3>
+              <input type="text" id="policy-search" class="search-input-sm" placeholder="Search policies or controls..." oninput="app.renderPolicies()" />
+            </div>
+            <div id="policies-container" class="policies-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Add Custom Policy / Circular</h3>
+              <span class="badge badge-info">Auto-Extracts Controls</span>
+            </div>
+            <div class="form-group">
+              <label for="new-pol-title">Policy Title</label>
+              <input type="text" id="new-pol-title" placeholder="e.g., Internal UPI Fraud Prevention Policy" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="new-pol-code">Policy / Circular Code</label>
+                <input type="text" id="new-pol-code" placeholder="e.g., INT-UPI-04 or RBI/2025-26/12" />
+              </div>
+              <div class="form-group">
+                <label for="new-pol-framework">Framework</label>
+                <select id="new-pol-framework">
+                  <option value="Internal">Internal</option>
+                  <option value="RBI">RBI</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="new-pol-domain">Domain</label>
+              <input type="text" id="new-pol-domain" value="Internal Governance" placeholder="e.g., Payments & Fraud" />
+            </div>
+            <div class="form-group">
+              <label for="new-pol-text">Policy Clauses / Requirements</label>
+              <textarea id="new-pol-text" rows="8" placeholder="Paste policy rules (sentences with 'must', 'shall', 'required', 'within' are automatically converted into checklist controls)..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="app.createPolicy()">Add Policy &amp; Generate Controls</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 5: Compliance Copilot -->
+      <section id="view-copilot" class="view">
+        <div class="card copilot-card">
+          <div class="card-header">
+            <div>
+              <h3>Agentic Compliance Copilot</h3>
+              <p class="muted small">Ask questions grounded in RBI Master Directions, Internal Policies, and your Audit Findings</p>
+            </div>
+            <div class="copilot-context-bar">
+              <label for="copilot-audit-select" class="small muted">Audit Context:</label>
+              <select id="copilot-audit-select" onchange="app.loadChatHistory()"></select>
+            </div>
+          </div>
+
+          <div class="prompt-chips">
+            <button class="chip" onclick="app.askQuickPrompt('Summarize the critical compliance gaps and remediation priorities for this audit.')">Summarize critical gaps</button>
+            <button class="chip" onclick="app.askQuickPrompt('Draft compliant KFS, APR, and cooling-off clauses per RBI Digital Lending guidelines.')">Draft KFS &amp; cooling-off clause</button>
+            <button class="chip" onclick="app.askQuickPrompt('What are RBI rules on data localization and cyber incident reporting SLAs?')">Data localization &amp; 6h SLA</button>
+            <button class="chip" onclick="app.askQuickPrompt('What periodic KYC intervals and V-CIP rules apply under RBI KYC Master Direction?')">RBI KYC &amp; V-CIP rules</button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages"></div>
+
+          <div class="chat-input-bar">
+            <input type="text" id="chat-input" placeholder="Ask about an RBI circular, a policy gap, or request compliant clause wording..." onkeydown="if(event.key==='Enter') app.sendChat()" />
+            <button class="btn btn-primary" id="chat-send-btn" onclick="app.sendChat()">Ask Copilot</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Settings -->
+      <section id="view-settings" class="view">
+        <div class="card settings-card">
+          <div class="card-header">
+            <h3>GenAI &amp; Agentic Engine Configuration</h3>
+            <span class="badge badge-info" id="settings-active-badge">Loading...</span>
+          </div>
+
+          <div class="form-group">
+            <label for="set-provider">AI Provider Mode</label>
+            <select id="set-provider" onchange="app.toggleProviderFields()">
+              <option value="builtin">Built-in Agentic Engine (Offline, Zero API Key)</option>
+              <option value="gemini">Google Gemini API (Live GenAI)</option>
+              <option value="openai">OpenAI-Compatible / Local Ollama API</option>
+            </select>
+          </div>
+
+          <div id="gemini-fields" class="provider-section hidden">
+            <div class="form-group">
+              <label for="set-gemini-key">Gemini API Key</label>
+              <input type="password" id="set-gemini-key" placeholder="AIza..." />
+            </div>
+            <div class="form-group">
+              <label for="set-gemini-model">Gemini Model</label>
+              <input type="text" id="set-gemini-model" value="gemini-2.5-flash" />
+            </div>
+          </div>
+
+          <div id="openai-fields" class="provider-section hidden">
+            <div class="form-group">
+              <label for="set-openai-base">Base URL</label>
+              <input type="text" id="set-openai-base" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1 or http://localhost:11434/v1" />
+            </div>
+            <div class="form-group">
+              <label for="set-openai-key">API Key (leave blank for local Ollama)</label>
+              <input type="password" id="set-openai-key" placeholder="sk-..." />
+            </div>
+            <div class="form-group">
+              <label for="set-openai-model">Model Name</label>
+              <input type="text" id="set-openai-model" value="gpt-4o-mini" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="app.saveSettings()">Save Configuration</button>
+            <button class="btn btn-ghost" onclick="app.testConnection()">Test Connection</button>
+          </div>
+          <div id="settings-feedback" class="settings-feedback hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
